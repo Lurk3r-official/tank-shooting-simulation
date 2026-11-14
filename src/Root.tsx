@@ -1,5 +1,5 @@
-import App from "./components/App";
+import TankScene from "./components/TankScene";
 
 export default function Root() {
-  return <App />;
+  return <TankScene />;
 }
