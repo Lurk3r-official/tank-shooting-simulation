@@ -1,6 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TANKS, PROJECTILES, ZN, TZ, FX, SN, type Det, type TankDef, type Proj } from "../sim/tankData";
 import { evaluate, crewPositions, crewHitResult, applyDamage, tankStatusText, ball, simFlight } from "../sim/logic";
+import { supabase } from "../lib/supabase";
+
+export interface UnifiedShotEvent {
+  ammoLabel: string;
+  targetTank: string;
+  impactSpeed: number;
+  impactAngleDeg: number;
+  effectiveArmorMm: number;
+  penetration: number;
+  result: string;
+  eraTriggered: boolean;
+  apsIntercept: boolean;
+  cookOff: boolean;
+  crewStatus: { role: string; state: string }[];
+  moduleDamage: string[];
+  distanceM: number;
+}
+
+interface Props {
+  onShot?: (e: UnifiedShotEvent) => void;
+}
 
 type Camera = 0 | 1 | 2 | 3;
 
@@ -17,7 +38,7 @@ function classOf(det: Det): string {
   return det[0] === "g" ? (det[7] ?? "g") : base;
 }
 
-export default function TankScene() {
+export default function TankScene({ onShot }: Props) {
   const [tankIdx, setTankIdx] = useState(1);
   const [projIdx, setProjIdx] = useState(5);
   const [camera, setCamera] = useState<Camera>(1);
@@ -498,6 +519,15 @@ export default function TankScene() {
 
     setTimeout(() => {
       const sevN = e.rico ? "Sekti" : ["Delinmedi", "Delindi", "Yıkıcı hasar"][e.sev];
+      const resultStr = e.rico ? "ricochet" : e.sev === 2 ? "penetrated" : e.sev === 1 ? "partial" : "blocked";
+      reportShot({
+        ammoLabel: e.p.n, targetTank: tank.n, impactSpeed: e.b.v, impactAngleDeg: e.ob * 57.3,
+        effectiveArmorMm: Math.round(e.A), penetration: Math.round(e.pen), result: resultStr,
+        eraTriggered: e.ea, apsIntercept: false, cookOff: e.sev === 2 && tank.am.includes(e.i),
+        crewStatus: crew.map((q, j) => ({ role: q.n, state: ["sağ", "yaralı", "ölü"][st[j]] })),
+        moduleDamage: e.sev === 2 ? [FX[e.i][e.sev - 1]] : [],
+        distanceM: e.p.g ? rangeKm * 1000 : 0,
+      });
       setResultCard({
         ok: !sev,
         title: `${tank.n}, ${ZN[e.i]}: ${sevN}`,
@@ -670,6 +700,13 @@ export default function TankScene() {
           if (fl2) fl2.style.opacity = String(1 - q);
         });
         sw(bx, by, 30);
+        reportShot({
+          ammoLabel: p.n, targetTank: tank.n, impactSpeed: p.v, impactAngleDeg: angle,
+          effectiveArmorMm: 0, penetration: 0, result: "intercepted",
+          eraTriggered: false, apsIntercept: true, cookOff: false,
+          crewStatus: crew.map((q) => ({ role: q.n, state: "sağ" })),
+          moduleDamage: [], distanceM: p.g ? rangeKm * 1000 : 0,
+        });
         setResultCard({ ok: true, title: "APS önledi", txt: "Aktif koruma mermiyi isabetten önce imha etti. Tank ve mürettebat sağlam.", crew: "" });
         setTimeout(() => setBusy(false), 600);
       } else if (miss) {
@@ -683,6 +720,33 @@ export default function TankScene() {
         drawCross(e, false);
       }
     });
+  };
+
+  const reportShot = (ev2: UnifiedShotEvent) => {
+    onShot?.(ev2);
+    supabase.from("shot_reports").insert({
+      shooter_tank: "vuran-kuvvet",
+      target_tank: ev2.targetTank.toLowerCase().includes("t-90") ? "t90m" : ev2.targetTank.toLowerCase().includes("leopard") ? "leopard2a7v" : "m1a2",
+      ammo: ev2.ammoLabel,
+      ammo_label: ev2.ammoLabel,
+      distance: ev2.distanceM,
+      elevation: angle,
+      wind_speed: wind,
+      temperature: 15,
+      humidity: 50,
+      altitude: 100,
+      impact_speed: ev2.impactSpeed,
+      impact_angle: ev2.impactAngleDeg,
+      effective_armor: ev2.effectiveArmorMm,
+      penetration: ev2.penetration,
+      result: ev2.result,
+      era_triggered: ev2.eraTriggered,
+      aps_intercept: ev2.apsIntercept,
+      cook_off: ev2.cookOff,
+      crew_status: ev2.crewStatus,
+      module_damage: ev2.moduleDamage,
+      travel_time: 0,
+    }).then(null, () => { /* non-blocking */ });
   };
 
   const repair = () => {
