@@ -4,13 +4,14 @@ import SimCanvas from "./SimCanvas";
 import ReportPanel from "./ReportPanel";
 import ShotLog from "./ShotLog";
 import CampaignStats from "./CampaignStats";
+import TankDesigner from "./TankDesigner";
 import type { ImpactReport } from "../sim/types";
 import { AMMO_SPECS, TANK_SPECS } from "../sim/specs";
 import type { AmmoType, EnvState, TankModel, ViewMode } from "../sim/types";
 import { sfx, setMuted } from "../lib/audio";
 import {
   Crosshair, Layers, Radar, Shield, Cpu, Mountain, Thermometer,
-  Droplets, Wind, RotateCw, Flame, Volume2, VolumeX, BarChart3,
+  Droplets, Wind, RotateCw, Flame, Volume2, VolumeX, BarChart3, Wrench,
 } from "lucide-react";
 
 const ALL_TANKS: TankModel[] = ["m1a2", "t90m", "leopard2a7v"];
@@ -18,6 +19,7 @@ const ALL_TANKS: TankModel[] = ["m1a2", "t90m", "leopard2a7v"];
 export default function CombinedApp() {
   const [mode, setMode] = useState<"tactical" | "cutaway">("cutaway");
   const [showStats, setShowStats] = useState(false);
+  const [showDesigner, setShowDesigner] = useState(false);
   const [muted, setMutedState] = useState(false);
   const [report, setReport] = useState<ImpactReport | null>(null);
   const [logKey, setLogKey] = useState(0);
@@ -122,6 +124,12 @@ export default function CombinedApp() {
             {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
           </button>
           <button
+            onClick={() => setShowDesigner(true)}
+            className="px-4 py-2 rounded-lg bg-neutral-800 border border-neutral-700 text-neutral-300 hover:bg-neutral-700 text-sm font-semibold transition-colors flex items-center gap-2"
+          >
+            <Wrench size={15} /> Tasarımcı
+          </button>
+          <button
             onClick={() => setShowStats(!showStats)}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 ${showStats ? "bg-sky-600/20 border border-sky-600 text-sky-300" : "bg-neutral-800 border border-neutral-700 text-neutral-300 hover:bg-neutral-700"}`}
           >
@@ -135,6 +143,8 @@ export default function CombinedApp() {
           </button>
         </div>
       </header>
+
+      {showDesigner && <TankDesigner onClose={() => setShowDesigner(false)} />}
 
       {showStats && <CampaignStats onClose={() => setShowStats(false)} />}
 
