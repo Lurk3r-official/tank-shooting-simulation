@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { TANKS, PROJECTILES, ZN, TZ, FX, SN, type Det, type TankDef, type Proj } from "../sim/tankData";
 import { evaluate, crewPositions, crewHitResult, applyDamage, tankStatusText, ball, simFlight } from "../sim/logic";
 import { supabase } from "../lib/supabase";
+import { sfx } from "../lib/audio";
 
 export interface UnifiedShotEvent {
   ammoLabel: string;
@@ -417,6 +418,7 @@ export default function TankScene({ onShot }: Props) {
     const p = proj, x = targetRef.current.X, y = targetRef.current.Y, sev = e.sev;
     const big = p.ty === "mx" || (p.ty === "ap" && (p.he ?? 0) > 5);
     const tz = TZ.includes(e.i);
+    if (e.rico) sfx.ricochet(); else if (sev === 2) sfx.penetration(); else sfx.blocked();
     const pj = document.getElementById("pj");
     if (pj) pj.style.opacity = "0";
     shake(big ? 5 : 1.8);
@@ -480,6 +482,7 @@ export default function TankScene({ onShot }: Props) {
     // cook-off / turret fly-off
     const am = sev === 2 && tank.am.includes(e.i);
     const vt = am && tank.vent && !big;
+    if (am) sfx.cookOff();
     let fx = x, fy = y;
     const fr = document.getElementById("fr"), tgp = document.getElementById("tgp");
     if (sev) {
@@ -660,6 +663,7 @@ export default function TankScene({ onShot }: Props) {
 
   const fire = () => {
     if (busy) return;
+    sfx.fire();
     setBusy(true);
     setResultCard(null);
     resetFx();
@@ -700,6 +704,7 @@ export default function TankScene({ onShot }: Props) {
           if (fl2) fl2.style.opacity = String(1 - q);
         });
         sw(bx, by, 30);
+        sfx.aps();
         reportShot({
           ammoLabel: p.n, targetTank: tank.n, impactSpeed: p.v, impactAngleDeg: angle,
           effectiveArmorMm: 0, penetration: 0, result: "intercepted",

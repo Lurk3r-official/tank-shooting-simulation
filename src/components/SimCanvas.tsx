@@ -5,6 +5,7 @@ import { airDensity, dragCoefficient, frontalArea, solveElevation, timeOfFlight,
 import { createRuntime, resolveImpact, type TankRuntime } from "../sim/engine";
 import type { AmmoType, EnvState, ImpactReport, TankModel, Vec2, ViewMode } from "../sim/types";
 import { supabase } from "../lib/supabase";
+import { sfx } from "../lib/audio";
 
 interface Props {
   env: EnvState;
@@ -45,6 +46,7 @@ interface FlightState {
   resolved: boolean;
   penetrationFrac: number;
   shooterRecoil: number;
+  blowoffSoundPlayed: boolean;
   targetTankModel: TankModel;
   shooterModel: TankModel;
 }
@@ -63,7 +65,7 @@ export default function SimCanvas(props: Props) {
     interceptFlash: null, eraFlash: null, muzzleFlash: 0,
     spalls: [], floats: [], report: null,
     turretFlyY: 0, turretFlyVy: 0, blowoffBlast: 0,
-    resolved: false, penetrationFrac: 0, shooterRecoil: 0,
+    resolved: false, penetrationFrac: 0, shooterRecoil: 0, blowoffSoundPlayed: false,
     targetTankModel: propsRef.current.targetTank,
     shooterModel: propsRef.current.shooterTank,
   }), []);
@@ -91,6 +93,7 @@ export default function SimCanvas(props: Props) {
   const fire = useCallback(() => {
     const fs = flightRef.current;
     if (fs.active) return;
+    sfx.fire();
     const p = propsRef.current;
     if (!runtimeRef.current || runtimeRef.current.model !== p.targetTank) resetTarget();
 
@@ -530,6 +533,7 @@ function stepFlight(
   if (rt.apsAvailable && p.apsEnabled && TANK_SPECS[rt.model].aps && distToTarget < 60 && !fs.resolved) {
     fs.resolved = true;
     fs.interceptFlash = { x: fs.x, y: fs.y, t: 1.2, max: 1.2, color: "96, 165, 250" };
+    sfx.aps();
     fs.active = false;
     setTimeout(() => { fs.slowMo = false; }, 1600);
     const report: ImpactReport = {
@@ -576,6 +580,7 @@ function stepFlight(
       fs.vy = result.ricochetVel.y * PX_PER_M;
       fs.resolved = false;
       fs.floats.push({ x: fs.x, y: fs.y, text: "SEKME!", life: 1.5, color: "#fbbf24" });
+      sfx.ricochet();
       fs.slowMo = false;
       return;
     }
@@ -589,8 +594,10 @@ function stepFlight(
         const sp = fs.spalls[fs.spalls.length - 1];
         if (sp) { if (h.crewId) sp.hitCrew = h.crewId; if (h.moduleId) sp.hitModule = h.moduleId; }
       }
+      sfx.penetration();
       fs.floats.push({ x: fs.x, y: fs.y, text: "PENETRASYON", life: 2, color: "#ef4444" });
     } else {
+      sfx.blocked();
       fs.floats.push({ x: fs.x, y: fs.y, text: "ZIRH DİRENDİ", life: 2, color: "#4ade80" });
     }
 
@@ -600,6 +607,7 @@ function stepFlight(
     }
 
     if (result.report.cookOff) {
+      sfx.cookOff();
       if (result.report.turretFlyOff) {
         fs.turretFlyVy = -200;
         fs.floats.push({ x: fs.x, y: fs.y - 40, text: "TARET FIRLADI!", life: 3, color: "#ef4444" });
@@ -626,6 +634,7 @@ function stepFlight(
     if (fs.turretFlyY > 0) { fs.turretFlyY = 0; fs.turretFlyVy = 0; }
   }
   if (fs.blowoffBlast > 0) fs.blowoffBlast = Math.max(fs.blowoffBlast - simDt * 0.8, 0);
+  if (fs.blowoffBlast > 0.4 && !fs.blowoffSoundPlayed) { fs.blowoffSoundPlayed = true; sfx.cookOff(); }
 
   // draw projectile
   ctx.save();
