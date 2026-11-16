@@ -678,15 +678,26 @@ export default function TankScene({ onShot }: Props) {
     const miss = !apsOk && Math.random() > Math.exp(-Math.pow(dr / 2, 2)) * (1 - (fog / 100) * 0.3);
 
     const pj = document.getElementById("pj");
-    pj?.setAttribute("cx", String(x));
-    pj?.setAttribute("cy", String(y));
+    const trl = document.getElementById("trl");
+    const mz = document.getElementById("mz");
+    const sx = camera === 0 ? 10 : camera === 1 ? 10 : camera === 2 ? 380 : 10;
+    const sy = camera === 0 ? 100 : camera === 1 ? 50 : camera === 2 ? 100 : 160;
+    pj?.setAttribute("cx", String(sx));
+    pj?.setAttribute("cy", String(sy));
     if (pj) pj.style.fill = p.c ?? "#888780";
+    if (trl) { trl.setAttribute("x1", String(sx)); trl.setAttribute("y1", String(sy)); trl.setAttribute("x2", String(sx)); trl.setAttribute("y2", String(sy)); trl.style.stroke = p.c ?? "#FFD980"; trl.style.opacity = "0"; }
+    if (mz) { mz.setAttribute("x1", String(sx)); mz.setAttribute("y1", String(sy)); mz.setAttribute("x2", String(sx + 20)); mz.setAttribute("y2", String(sy)); mz.style.opacity = "1"; anim(200, (q) => { if (mz) mz.style.opacity = String(1 - q); }); }
 
     const flightD = p.d * (apsOk ? 0.6 : 1);
     anim(flightD, (q) => {
       const m2 = q * q;
+      const cx = sx + (x - sx) * q;
+      const cy = sy + (y - sy) * q - (p.g ? 30 * Math.sin(q * Math.PI) : 0);
+      pj?.setAttribute("cx", String(cx));
+      pj?.setAttribute("cy", String(cy));
       pj?.setAttribute("r", String(apsOk ? 34 - 34 * 0.5 * m2 : p.rr + (34 - p.rr) * (1 - m2)));
       if (pj) pj.style.opacity = String(0.3 + 0.7 * m2);
+      if (trl) { trl.setAttribute("x2", String(cx)); trl.setAttribute("y2", String(cy)); trl.style.opacity = String(0.8 * (1 - q * 0.5)); }
     }, () => {
       if (apsOk) {
         if (pj) pj.style.opacity = "0";
@@ -832,6 +843,8 @@ export default function TankScene({ onShot }: Props) {
         <circle id="fl2" r={0} fill="#FAC775" style={{ opacity: 0 }} />
         <circle id="sw1" r={0} fill="none" stroke="#EF9F27" style={{ opacity: 0 }} />
         <circle id="sw2" r={0} fill="none" stroke="#BA7517" style={{ opacity: 0 }} />
+        <line id="mz" x1={0} y1={0} x2={0} y2={0} stroke="#FFD980" strokeWidth={3} strokeLinecap="round" style={{ opacity: 0 }} />
+        <line id="trl" x1={0} y1={0} x2={0} y2={0} stroke="#FFD980" strokeWidth={2} strokeLinecap="round" style={{ opacity: 0 }} />
       </svg>
       <div id="zl" className="text-xs text-neutral-400 mt-1">Hedef bölge: {ZN[targetRef.current.i]}</div>
 

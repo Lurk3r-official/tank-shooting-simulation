@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import TankScene, { type UnifiedShotEvent } from "./TankScene";
+import TankScene3D from "./TankScene3D";
 import SimCanvas from "./SimCanvas";
 import ReportPanel from "./ReportPanel";
 import ShotLog from "./ShotLog";
@@ -11,13 +12,13 @@ import type { AmmoType, EnvState, TankModel, ViewMode } from "../sim/types";
 import { sfx, setMuted } from "../lib/audio";
 import {
   Crosshair, Layers, Radar, Shield, Cpu, Mountain, Thermometer,
-  Droplets, Wind, RotateCw, Flame, Volume2, VolumeX, BarChart3, Wrench,
+  Droplets, Wind, RotateCw, Flame, Volume2, VolumeX, BarChart3, Wrench, Box,
 } from "lucide-react";
 
 const ALL_TANKS: TankModel[] = ["m1a2", "t90m", "leopard2a7v"];
 
 export default function CombinedApp() {
-  const [mode, setMode] = useState<"tactical" | "cutaway">("cutaway");
+  const [mode, setMode] = useState<"tactical" | "cutaway" | "3d">("cutaway");
   const [showStats, setShowStats] = useState(false);
   const [showDesigner, setShowDesigner] = useState(false);
   const [muted, setMutedState] = useState(false);
@@ -134,6 +135,12 @@ export default function CombinedApp() {
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 ${showStats ? "bg-sky-600/20 border border-sky-600 text-sky-300" : "bg-neutral-800 border border-neutral-700 text-neutral-300 hover:bg-neutral-700"}`}
           >
             <BarChart3 size={15} /> Kampanya
+          </button>
+          <button
+            onClick={() => setMode("3d")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 ${mode === "3d" ? "bg-emerald-600/20 border border-emerald-600 text-emerald-300" : "bg-neutral-800 border border-neutral-700 text-neutral-300 hover:bg-neutral-700"}`}
+          >
+            <Box size={15} /> 3D
           </button>
           <button
             onClick={() => setMode(mode === "cutaway" ? "tactical" : "cutaway")}
@@ -258,7 +265,9 @@ export default function CombinedApp() {
         )}
 
         <section className="flex-1 min-h-0 overflow-y-auto">
-          {mode === "cutaway" ? (
+          {mode === "3d" ? (
+            <TankScene3D onShot={handleShot} />
+          ) : mode === "cutaway" ? (
             <TankScene onShot={handleShot} />
           ) : (
             <div className="flex flex-col h-full">
