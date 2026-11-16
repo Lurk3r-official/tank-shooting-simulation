@@ -177,6 +177,89 @@ export function tankGeometry(model: TankModel): TankGeometry {
   };
 }
 
+function genericGeometry(
+  model: TankModel,
+  hullLen: number, hullW: number, turretW: number, turretLen: number, barrelLen: number,
+  glacisLayers: ArmorLayer[], turretLayers: ArmorLayer[], sideLayers: ArmorLayer[],
+  eraZones: ArmorZone[] = [],
+): TankGeometry {
+  const hL = hullLen / 2, hW = hullW / 2, tW = turretW / 2;
+  const plates: ArmorPlate[] = [
+    { zone: "glacis", layers: glacisLayers, eraBlocks: eraZones.includes("glacis") ? [{ x: -hL + 30, y: 70, w: 34, h: 18, spent: false }, { x: -hL + 72, y: 82, w: 34, h: 18, spent: false }] : undefined },
+    { zone: "turretFront", layers: turretLayers, eraBlocks: eraZones.includes("turretFront") ? [{ x: 40, y: -48, w: 22, h: 62, spent: false }, { x: 40, y: 16, w: 22, h: 62, spent: false }] : undefined },
+    { zone: "hullSide", layers: sideLayers },
+    { zone: "turretSide", layers: sideLayers },
+    { zone: "hullRear", layers: [L("steel", 30)] },
+    { zone: "turretRear", layers: [L("steel", 28)] },
+  ];
+
+  return {
+    hullOutline: [
+      { p: { x: -hL, y: 80 }, zone: "upperFront" },
+      { p: { x: -hL + 80, y: 100 }, zone: "glacis" },
+      { p: { x: hL - 20, y: 100 }, zone: "hullRear" },
+      { p: { x: hL, y: 50 }, zone: "hullRear" },
+      { p: { x: hL, y: -60 }, zone: "hullRear" },
+      { p: { x: -hL + 20, y: -60 }, zone: "hullSide" },
+      { p: { x: -hL, y: 20 }, zone: "upperFront" },
+    ],
+    turretOutline: [
+      { p: { x: -turretLen / 2, y: -tW * 0.9 }, zone: "turretSide" },
+      { p: { x: turretLen / 2 - 30, y: -tW * 0.75 }, zone: "turretFront" },
+      { p: { x: turretLen / 2, y: -tW * 0.4 }, zone: "turretFront" },
+      { p: { x: turretLen / 2, y: tW * 0.4 }, zone: "turretFront" },
+      { p: { x: turretLen / 2 - 30, y: tW * 0.75 }, zone: "turretFront" },
+      { p: { x: -turretLen / 2, y: tW * 0.9 }, zone: "turretSide" },
+      { p: { x: -turretLen / 2 - 20, y: 0 }, zone: "turretRear" },
+    ],
+    turretPivot: { x: -15, y: 0 },
+    barrelLength: barrelLen,
+    topOutline: [
+      { x: -hL, y: -hW }, { x: -hL + 60, y: -hW }, { x: -hL + 80, y: -hW + 10 },
+      { x: hL - 20, y: -hW + 5 }, { x: hL, y: -hW + 40 }, { x: hL, y: hW - 40 },
+      { x: hL - 20, y: hW - 5 }, { x: -hL + 80, y: hW - 10 }, { x: -hL + 60, y: hW }, { x: -hL, y: hW },
+    ],
+    turretTop: [
+      { x: -turretLen / 2 - 5, y: -tW * 0.8 }, { x: turretLen / 2 - 20, y: -tW * 0.7 },
+      { x: turretLen / 2, y: -tW * 0.3 }, { x: turretLen / 2, y: tW * 0.3 },
+      { x: turretLen / 2 - 20, y: tW * 0.7 }, { x: -turretLen / 2 - 5, y: tW * 0.8 },
+    ],
+    plates,
+  };
+
+  // New tanks: use generic geometry
+  if (model === "type10") {
+    return genericGeometry(model, 380, 210, 170, 220, 250,
+      [L("steel", 40), L("composite", 120), L("steel", 20)],
+      [L("steel", 50), L("composite", 160), L("steel", 25)],
+      [L("steel", 28), L("rubber", 8), L("steel", 18)]);
+  }
+  if (model === "ztz99a") {
+    return genericGeometry(model, 400, 220, 180, 240, 255,
+      [L("steel", 45), L("composite", 140), L("steel", 20)],
+      [L("steel", 55), L("composite", 180), L("steel", 25)],
+      [L("steel", 30), L("rubber", 8), L("steel", 20)],
+      ["glacis", "turretFront"]);
+  }
+  if (model === "leclerc") {
+    return genericGeometry(model, 400, 220, 180, 240, 260,
+      [L("steel", 42), L("composite", 130), L("steel", 20)],
+      [L("steel", 52), L("composite", 170), L("steel", 25)],
+      [L("steel", 30), L("rubber", 10), L("steel", 20)]);
+  }
+  if (model === "ariete") {
+    return genericGeometry(model, 390, 210, 165, 220, 245,
+      [L("steel", 40), L("composite", 110), L("steel", 18)],
+      [L("steel", 48), L("composite", 150), L("steel", 22)],
+      [L("steel", 28), L("rubber", 8), L("steel", 18)]);
+  }
+
+  return genericGeometry(model, 380, 210, 165, 220, 250,
+    [L("steel", 40), L("composite", 120)],
+    [L("steel", 50), L("composite", 160)],
+    [L("steel", 30), L("rubber", 8), L("steel", 20)]);
+}
+
 export function zoneLayers(geo: TankGeometry, zone: ArmorZone): ArmorLayer[] {
   const p = geo.plates.find((q) => q.zone === zone);
   if (p) return p.layers;

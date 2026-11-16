@@ -1,5 +1,5 @@
-export type AmmoType = "m829a4" | "3bm60" | "m830a1" | "dm63" | "3of26";
-export type TankModel = "t90m" | "m1a2" | "leopard2a7v";
+export type AmmoType = "m829a4" | "3bm60" | "m830a1" | "dm63" | "3of26" | "type10" | "ztz99" | "spike";
+export type TankModel = "t90m" | "m1a2" | "leopard2a7v" | "type10" | "ztz99a" | "leclerc" | "ariete";
 export type ViewMode = "top" | "side";
 export type CrewState = "healthy" | "wounded" | "dead";
 
