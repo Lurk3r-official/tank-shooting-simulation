@@ -123,7 +123,7 @@ export const TANK_SPECS: Record<TankModel, TankSpec> = {
     turretFlyOff: true,
   },
   m1a2: {
-    id: "m1a2", name: "M1A2 SEP Abrams", nation: "USA",
+    id: "m1a2", name: "M1A2 SEPv3 Abrams", nation: "USA",
     crew: [
       { id: "driver", role: "Driver", roleTr: "Sürücü", x: -80, y: 0 },
       { id: "gunner", role: "Gunner", roleTr: "Nişancı", x: -8, y: 22 },
@@ -139,8 +139,8 @@ export const TANK_SPECS: Record<TankModel, TankSpec> = {
       { id: "fcs", kind: "fcs", label: "Atış Kontrol", x: -45, y: 30, w: 20, h: 14 },
       { id: "battery", kind: "battery", label: "Batarya", x: 30, y: 36, w: 14, h: 12 },
     ],
-    aps: null,
-    apsDescription: "APS yok. Trophy sistemi opsiyoneldir, bu modelde mevcut değil.",
+    aps: "Trophy (opsiyonel)",
+    apsDescription: "Trophy HVH aktif koruma sistemi SEPv3'te opsiyonel. Bu modelde mevcut.",
     ammoOptions: ["m829a4", "m830a1"],
     blowoffPanels: true,
     turretFlyOff: false,

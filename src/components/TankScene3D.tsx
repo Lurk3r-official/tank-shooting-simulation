@@ -332,80 +332,375 @@ export default function TankScene3D({ onShot }: Props) {
   );
 }
 
+function disposeMesh(c: THREE.Object3D) {
+  if (c instanceof THREE.Mesh) { c.geometry.dispose(); (c.material as THREE.Material).dispose(); }
+}
+
 function buildTank(group: THREE.Group, tank: typeof TANKS[0]) {
-  // clear
   while (group.children.length > 0) {
     const c = group.children[0];
     group.remove(c);
-    if (c instanceof THREE.Mesh) { c.geometry.dispose(); (c.material as THREE.Material).dispose(); }
+    disposeMesh(c);
   }
 
-  const hullMat = new THREE.MeshStandardMaterial({ color: 0x4a5a3c, roughness: 0.7, metalness: 0.3 });
-  const turretMat = new THREE.MeshStandardMaterial({ color: 0x556644, roughness: 0.7, metalness: 0.3 });
-  const barrelMat = new THREE.MeshStandardMaterial({ color: 0x333a2a, roughness: 0.5, metalness: 0.6 });
+  const name = tank.n.toLowerCase();
+  const isAbrams = name.includes("m1a2");
+  const isT90M = name.includes("t-90m");
+  const isLeopard = name.includes("leopard");
+  const isMerkava = name.includes("merkava");
+  const isChallenger = name.includes("challenger");
+  const isK2 = name.includes("k2");
+  const isArmata = name.includes("t-14");
+  const isMaus = name.includes("maus");
+  const isType10 = name.includes("type 10");
+  const isZTZ = name.includes("ztz");
+  const isLeclerc = name.includes("leclerc");
+  const isAriete = name.includes("ariete");
+
+  const baseHex = tank.lc[0] as string;
+  const baseCol = new THREE.Color(baseHex);
+  const hullMat = new THREE.MeshStandardMaterial({ color: baseCol.clone().multiplyScalar(0.75), roughness: 0.75, metalness: 0.25 });
+  const turretMat = new THREE.MeshStandardMaterial({ color: baseCol, roughness: 0.65, metalness: 0.3 });
+  const barrelMat = new THREE.MeshStandardMaterial({ color: 0x2a2a22, roughness: 0.4, metalness: 0.7 });
   const trackMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: baseCol.clone().multiplyScalar(0.5), roughness: 0.8, metalness: 0.2 });
+  const eraMat = new THREE.MeshStandardMaterial({ color: 0xa8642e, roughness: 0.6, metalness: 0.2 });
+  const eraMatLight = new THREE.MeshStandardMaterial({ color: 0xc07835, roughness: 0.55, metalness: 0.2 });
+  const apsMat = new THREE.MeshStandardMaterial({ color: 0x1d9e75, emissive: 0x1d9e75, emissiveIntensity: 0.25 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x223344, roughness: 0.1, metalness: 0.8, transparent: true, opacity: 0.7 });
 
   const L = tank.L * 0.5, W = tank.W * 0.5, H = tank.H;
+  const tH = tank.th + 0.35;
 
-  // hull
-  const hull = new THREE.Mesh(new THREE.BoxGeometry(tank.L, H, tank.W), hullMat);
+  // === HULL ===
+  let hullShape: THREE.BufferGeometry;
+  if (isArmata) {
+    hullShape = new THREE.BoxGeometry(tank.L, H, tank.W);
+  } else if (isMerkava) {
+    // sloped front hull for engine-front layout
+    const shape = new THREE.Shape();
+    const hl = tank.L, hw = tank.W;
+    shape.moveTo(-hl / 2, -hw / 2);
+    shape.lineTo(hl / 2 - 1.2, -hw / 2);
+    shape.lineTo(hl / 2, -hw / 2 + 0.3);
+    shape.lineTo(hl / 2, hw / 2 - 0.3);
+    shape.lineTo(hl / 2 - 1.2, hw / 2);
+    shape.lineTo(-hl / 2, hw / 2);
+    shape.closePath();
+    hullShape = new THREE.ExtrudeGeometry(shape, { depth: H, bevelEnabled: false });
+    hullShape.rotateX(-Math.PI / 2);
+  } else if (isMaus) {
+    hullShape = new THREE.BoxGeometry(tank.L, H * 1.3, tank.W);
+  } else {
+    // standard hull with slight front slope
+    const shape = new THREE.Shape();
+    const hl = tank.L, hw = tank.W;
+    shape.moveTo(-hl / 2, -hw / 2);
+    shape.lineTo(hl / 2 - 0.8, -hw / 2);
+    shape.lineTo(hl / 2, -hw / 2 + 0.2);
+    shape.lineTo(hl / 2, hw / 2 - 0.2);
+    shape.lineTo(hl / 2 - 0.8, hw / 2);
+    shape.lineTo(-hl / 2, hw / 2);
+    shape.closePath();
+    hullShape = new THREE.ExtrudeGeometry(shape, { depth: H, bevelEnabled: false });
+    hullShape.rotateX(-Math.PI / 2);
+  }
+  const hull = new THREE.Mesh(hullShape, hullMat);
   hull.position.y = H / 2 + 0.5;
   group.add(hull);
 
-  // tracks
+  // engine deck (rear for most, front for Merkava)
+  if (isMerkava) {
+    const engDeck = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.25, tank.W * 0.9), darkMat);
+    engDeck.position.set(-tank.L / 2 + 1.2, H + 0.6, 0);
+    group.add(engDeck);
+    // rear door
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.0, 1.2), darkMat);
+    door.position.set(tank.L / 2 + 0.05, 0.9, 0);
+    group.add(door);
+  } else {
+    const engDeck = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.2, tank.W * 0.85), darkMat);
+    engDeck.position.set(tank.L / 2 - 0.9, H + 0.55, 0);
+    group.add(engDeck);
+  }
+
+  // === TRACKS ===
+  const trackH = isMaus ? 0.9 : 0.6;
   for (const side of [-1, 1]) {
-    const track = new THREE.Mesh(new THREE.BoxGeometry(tank.L + 0.5, 0.6, 0.6), trackMat);
-    track.position.set(0, 0.3, side * (W + 0.1));
+    const track = new THREE.Mesh(new THREE.BoxGeometry(tank.L + 0.4, trackH, 0.55), trackMat);
+    track.position.set(0, trackH / 2 + 0.1, side * (W + 0.15));
     group.add(track);
   }
 
   // wheels
-  const wheelGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.5, 12);
+  const wheelR = isMaus ? 0.5 : 0.35;
+  const wheelCount = isMaus ? 12 : isArmata ? 8 : 7;
+  const wheelGeo = new THREE.CylinderGeometry(wheelR, wheelR, 0.45, 12);
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < wheelCount; i++) {
       const wheel = new THREE.Mesh(wheelGeo, trackMat);
       wheel.rotation.x = Math.PI / 2;
-      wheel.position.set(-L + 0.5 + i * (tank.L - 1) / 6, 0.35, side * (W + 0.1));
+      wheel.position.set(-L + 0.5 + i * (tank.L - 1) / (wheelCount - 1), wheelR + 0.1, side * (W + 0.15));
       group.add(wheel);
     }
+    // drive sprocket
+    const sprocket = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 1.1, wheelR * 1.1, 0.5, 10), darkMat);
+    sprocket.rotation.x = Math.PI / 2;
+    sprocket.position.set(L + 0.3, wheelR + 0.1, side * (W + 0.15));
+    group.add(sprocket);
   }
 
-  // turret
-  const turret = new THREE.Mesh(new THREE.BoxGeometry(tank.l, tank.th + 0.3, tank.tw), turretMat);
-  turret.name = "turret";
+  // === TURRET ===
   const tx = (tank.x - tank.L / 2) * 0.5;
-  turret.position.set(tx, H + 0.5 + (tank.th + 0.3) / 2, 0);
-  group.add(turret);
+  const turretY = H + 0.5 + tH / 2;
+  let turret: THREE.Mesh;
 
-  // barrel
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(tank.bw * 0.08, tank.bw * 0.08, tank.bl, 8), barrelMat);
+  if (isArmata) {
+    // unmanned turret — very small, slim
+    turret = new THREE.Mesh(new THREE.BoxGeometry(tank.l * 0.8, tH * 0.7, tank.tw * 0.85), turretMat);
+    turret.name = "turret";
+    turret.position.set(tx, H + 0.5 + tH * 0.35, 0);
+    group.add(turret);
+    // crew capsule visible in hull
+    const capsule = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.6, 1.4), darkMat);
+    capsule.position.set(tx - tank.l * 0.4, H + 0.75, 0);
+    group.add(capsule);
+  } else if (isT90M || isZTZ) {
+    // rounded/cast turret — use scaled sphere segment
+    const turretGeo = new THREE.SphereGeometry(1, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+    turret = new THREE.Mesh(turretGeo, turretMat);
+    turret.name = "turret";
+    turret.scale.set(tank.l * 0.35, tH * 0.8, tank.tw * 0.4);
+    turret.position.set(tx, H + 0.5, 0);
+    group.add(turret);
+    // add flat bottom plate
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(tank.l, 0.15, tank.tw), darkMat);
+    plate.position.set(tx, H + 0.55, 0);
+    group.add(plate);
+  } else {
+    // angular/slab turret (western + K2 + Type 10)
+    const tShape = new THREE.Shape();
+    const tl = tank.l, tw = tank.tw;
+    tShape.moveTo(-tl / 2, -tw / 2);
+    tShape.lineTo(tl / 2 - 0.5, -tw / 2);
+    tShape.lineTo(tl / 2, -tw / 2 + 0.15);
+    tShape.lineTo(tl / 2, tw / 2 - 0.15);
+    tShape.lineTo(tl / 2 - 0.5, tw / 2);
+    tShape.lineTo(-tl / 2, tw / 2);
+    tShape.closePath();
+    const tGeo = new THREE.ExtrudeGeometry(tShape, { depth: tH, bevelEnabled: false });
+    tGeo.rotateX(-Math.PI / 2);
+    turret = new THREE.Mesh(tGeo, turretMat);
+    turret.name = "turret";
+    turret.position.set(tx, H + 0.5, 0);
+    group.add(turret);
+  }
+
+  // === BARREL ===
+  const barrelR = tank.bw * 0.08;
+  const barrelLen = tank.bl;
+  const barrelY = turret.position.y + tH / 2 - 0.1;
+  const barrelStartX = tx + (isArmata ? tank.l * 0.3 : tank.l * 0.42);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(barrelR, barrelR * 1.05, barrelLen, 12), barrelMat);
   barrel.rotation.z = Math.PI / 2;
-  barrel.position.set(tx + tank.bl / 2 + tank.l / 2, H + 0.5 + (tank.th + 0.3) / 2, 0);
+  barrel.position.set(barrelStartX + barrelLen / 2, barrelY, 0);
   group.add(barrel);
 
-  // ERA blocks (visual)
+  // fume extractor (bulk on barrel)
+  const fumeR = barrelR * 1.8;
+  const fumePos = barrelStartX + barrelLen * 0.65;
+  const fume = new THREE.Mesh(new THREE.CylinderGeometry(fumeR, fumeR, barrelR * 3, 12), darkMat);
+  fume.rotation.z = Math.PI / 2;
+  fume.position.set(fumePos, barrelY, 0);
+  group.add(fume);
+
+  // muzzle brake (T-90M / ZTZ have muzzle brake, western tanks don't)
+  if (isT90M || isZTZ) {
+    const muzzleR = barrelR * 1.5;
+    const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(muzzleR, barrelR * 1.2, barrelR * 4, 12), darkMat);
+    muzzle.rotation.z = Math.PI / 2;
+    muzzle.position.set(barrelStartX + barrelLen - barrelR * 2, barrelY, 0);
+    group.add(muzzle);
+  }
+
+  // === BUSTLE AMMO COMPARTMENT ===
+  if (isAbrams || isLeopard || isChallenger || isLeclerc || isType10 || isAriete || isK2) {
+    const bustle = new THREE.Mesh(new THREE.BoxGeometry(tank.l * 0.35, tH * 0.8, tank.tw * 0.85), darkMat);
+    bustle.position.set(tx - tank.l * 0.55, turretY, 0);
+    group.add(bustle);
+    // blow-off panels on top
+    const panels = new THREE.Mesh(new THREE.BoxGeometry(tank.l * 0.3, 0.08, tank.tw * 0.7), new THREE.MeshStandardMaterial({ color: 0x556644, roughness: 0.5 }));
+    panels.position.set(tx - tank.l * 0.55, turretY + tH * 0.45, 0);
+    group.add(panels);
+  }
+
+  // === COMMANDER CUPOLA ===
+  const cupolaR = isMaus ? 0.5 : 0.3;
+  const cupola = new THREE.Mesh(new THREE.CylinderGeometry(cupolaR, cupolaR, 0.25, 12), darkMat);
+  cupola.position.set(tx + tank.l * 0.15, turretY + tH / 2 + 0.1, tank.tw * 0.25);
+  group.add(cupola);
+
+  // commander vision blocks (glass strip)
+  const vision = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.5), glassMat);
+  vision.position.set(tx + tank.l * 0.15, turretY + tH / 2 + 0.2, tank.tw * 0.25);
+  group.add(vision);
+
+  // loader hatch (4-crew tanks only)
+  if (tank.cr >= 4) {
+    const hatch = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.15, 10), darkMat);
+    hatch.position.set(tx + tank.l * 0.15, turretY + tH / 2 + 0.08, -tank.tw * 0.25);
+    group.add(hatch);
+  }
+
+  // === ERA BLOCKS ===
   if (tank.era) {
-    const eraMat = new THREE.MeshStandardMaterial({ color: 0xa8642e, roughness: 0.6 });
-    for (let i = 0; i < 5; i++) {
-      const era = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, W * 1.4), eraMat);
-      era.position.set(-L + 1 + i * 0.7, H + 0.55, 0);
-      group.add(era);
-    }
-    // turret ERA
-    for (const side of [-1, 1]) {
-      const eraT = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.8, 0.4), eraMat);
-      eraT.position.set(tx + tank.l * 0.4, H + 1.2, side * (tank.tw * 0.4));
-      group.add(eraT);
+    if (isT90M) {
+      // Relikt ERA — thick blocks on glacis + turret sides
+      for (let i = 0; i < 6; i++) {
+        const era = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.28, W * 1.5), eraMat);
+        era.position.set(-L + 0.4 + i * 0.62, H + 0.62, 0);
+        group.add(era);
+      }
+      // turret side Relikt blocks
+      for (const side of [-1, 1]) {
+        for (let j = 0; j < 3; j++) {
+          const eraT = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.35), eraMat);
+          eraT.position.set(tx + tank.l * 0.2 + j * 0.55, turretY + 0.1, side * (tank.tw * 0.48));
+          group.add(eraT);
+        }
+      }
+    } else if (isArmata) {
+      // Malakhit ERA — wraps around small turret
+      for (const side of [-1, 1]) {
+        const eraWrap = new THREE.Mesh(new THREE.BoxGeometry(tank.l * 0.6, tH * 0.5, 0.3), eraMatLight);
+        eraWrap.position.set(tx, turretY, side * (tank.tw * 0.42));
+        group.add(eraWrap);
+      }
+      // glacis ERA
+      for (let i = 0; i < 4; i++) {
+        const era = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, W * 1.4), eraMatLight);
+        era.position.set(-L + 0.5 + i * 0.65, H + 0.56, 0);
+        group.add(era);
+      }
+    } else if (isK2) {
+      // K2 composite + ERA — front glacis blocks
+      for (let i = 0; i < 4; i++) {
+        const era = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.2, W * 1.3), eraMatLight);
+        era.position.set(-L + 0.5 + i * 0.6, H + 0.55, 0);
+        group.add(era);
+      }
+      // turret cheek armor
+      for (const side of [-1, 1]) {
+        const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.8, tH * 0.7, 0.5), eraMatLight);
+        cheek.position.set(tx + tank.l * 0.3, turretY, side * (tank.tw * 0.45));
+        group.add(cheek);
+      }
+    } else if (isZTZ) {
+      // ZTZ-99A ERA — glacis + turret
+      for (let i = 0; i < 5; i++) {
+        const era = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.22, W * 1.3), eraMat);
+        era.position.set(-L + 0.4 + i * 0.58, H + 0.56, 0);
+        group.add(era);
+      }
+      for (const side of [-1, 1]) {
+        const eraT = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.3), eraMat);
+        eraT.position.set(tx + tank.l * 0.25, turretY, side * (tank.tw * 0.46));
+        group.add(eraT);
+      }
+    } else {
+      // generic ERA
+      for (let i = 0; i < 5; i++) {
+        const era = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, W * 1.4), eraMat);
+        era.position.set(-L + 1 + i * 0.7, H + 0.55, 0);
+        group.add(era);
+      }
     }
   }
 
-  // APS (visual indicator)
+  // === APS UNITS ===
   if (tank.aps) {
-    const apsMat = new THREE.MeshStandardMaterial({ color: 0x1d9e75, emissive: 0x1d9e75, emissiveIntensity: 0.3 });
-    for (const side of [-1, 1]) {
-      const aps = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), apsMat);
-      aps.position.set(tx + tank.l * 0.45, H + 1.4, side * (tank.tw * 0.5));
-      group.add(aps);
+    if (isT90M) {
+      // Arena-M — radome on turret roof
+      const radome = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), apsMat);
+      radome.scale.set(1.3, 0.6, 1.3);
+      radome.position.set(tx, turretY + tH / 2 + 0.3, 0);
+      group.add(radome);
+      // side launchers
+      for (const side of [-1, 1]) {
+        const launcher = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.8), apsMat);
+        launcher.position.set(tx + tank.l * 0.3, turretY + tH / 2, side * (tank.tw * 0.45));
+        group.add(launcher);
+      }
+    } else if (isArmata) {
+      // Afghanit — large roof-mounted panels
+      for (let i = 0; i < 3; i++) {
+        const afghanit = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.2, 0.35), apsMat);
+        afghanit.position.set(tx - 0.3 + i * 0.4, turretY + tH * 0.4, 0);
+        group.add(afghanit);
+      }
+      // side radar panels
+      for (const side of [-1, 1]) {
+        const radar = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.4, 0.6), apsMat);
+        radar.position.set(tx + tank.l * 0.3, turretY + 0.1, side * (tank.tw * 0.48));
+        group.add(radar);
+      }
+    } else if (isK2) {
+      // KAPS — side-mounted launchers
+      for (const side of [-1, 1]) {
+        const kaps = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.3, 0.25), apsMat);
+        kaps.position.set(tx + tank.l * 0.2, turretY + tH * 0.3, side * (tank.tw * 0.5));
+        group.add(kaps);
+      }
+    } else if (isZTZ) {
+      // GL-5 — turret roof panels
+      for (const side of [-1, 1]) {
+        const gl5 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.3), apsMat);
+        gl5.position.set(tx + tank.l * 0.1, turretY + tH / 2 + 0.1, side * (tank.tw * 0.3));
+        group.add(gl5);
+      }
+    } else if (isMerkava) {
+      // Trophy — wind sensor + interceptors
+      const windSensor = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.4, 8), apsMat);
+      windSensor.position.set(tx - tank.l * 0.3, turretY + tH / 2 + 0.2, 0);
+      group.add(windSensor);
+      for (const side of [-1, 1]) {
+        const trophy = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, 0.2), apsMat);
+        trophy.position.set(tx + tank.l * 0.35, turretY + tH * 0.3, side * (tank.tw * 0.48));
+        group.add(trophy);
+      }
+    } else {
+      // generic APS
+      for (const side of [-1, 1]) {
+        const aps = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), apsMat);
+        aps.position.set(tx + tank.l * 0.45, turretY + tH * 0.4, side * (tank.tw * 0.5));
+        group.add(aps);
+      }
     }
+  }
+
+  // === TAIL LIGHTS ===
+  for (const side of [-1, 1]) {
+    const light = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.15, 0.1), new THREE.MeshStandardMaterial({ color: 0xff3300, emissive: 0xff3300, emissiveIntensity: 0.5 }));
+    light.position.set(tank.L / 2 + 0.05, 0.8, side * (W * 0.8));
+    group.add(light);
+  }
+
+  // === HULL MACHINE GUN (Abrams loader MG) ===
+  if (isAbrams) {
+    const mg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 6), barrelMat);
+    mg.rotation.z = Math.PI / 2;
+    mg.position.set(tx + tank.l * 0.1, turretY + tH / 2 + 0.25, -tank.tw * 0.25);
+    group.add(mg);
+  }
+
+  // === ARAMTA remote weapon station ===
+  if (isArmata) {
+    const rws = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.25, 0.4), darkMat);
+    rws.position.set(tx + tank.l * 0.1, turretY + tH * 0.5 + 0.1, 0);
+    group.add(rws);
+    const rwsGun = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6), barrelMat);
+    rwsGun.rotation.z = Math.PI / 2;
+    rwsGun.position.set(tx + tank.l * 0.1 + 0.35, turretY + tH * 0.5 + 0.1, 0);
+    group.add(rwsGun);
   }
 }
