@@ -804,6 +804,42 @@ export default function TankScene({ onShot }: Props) {
         </div>
       </div>
 
+      {tank.desc && (
+        <div className="mt-3 bg-neutral-900/70 border border-neutral-800 rounded-xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="font-bold text-amber-400 text-sm">{tank.n}</span>
+            <span className="text-neutral-500">|</span>
+            <span className="text-neutral-400">{tank.desc.origin}</span>
+            <span className="text-neutral-400">{tank.desc.year}</span>
+            <span className="text-neutral-400">{tank.desc.mass}</span>
+            <span className="text-neutral-400">{tank.desc.gun}</span>
+          </div>
+          <p className="text-xs text-neutral-300 leading-relaxed">{tank.desc.design}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <div className="text-[11px] font-bold text-emerald-400 uppercase tracking-wide mb-1">Guclu Yonler</div>
+              <ul className="space-y-1">
+                {tank.desc.strongPoints.map((s, i) => (
+                  <li key={i} className="text-[11px] text-neutral-400 flex items-start gap-1.5">
+                    <span className="text-emerald-500 mt-0.5">+</span> {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <div className="text-[11px] font-bold text-red-400 uppercase tracking-wide mb-1">Zayif Noktalar</div>
+              <ul className="space-y-1">
+                {tank.desc.weakSpots.map((s, i) => (
+                  <li key={i} className="text-[11px] text-neutral-400 flex items-start gap-1.5">
+                    <span className="text-red-500 mt-0.5">!</span> {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-4 gap-2 mt-3">
         {(["Üst", "Yan", "Ön", "Arka"] as const).map((lbl, i) => (
           <button

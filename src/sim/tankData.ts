@@ -1,5 +1,15 @@
 export type Det = [string, number, number, number, number, number, number, string, number?, number?, string?];
 
+export interface TankDesc {
+  origin: string;
+  year: string;
+  mass: string;
+  gun: string;
+  design: string;
+  weakSpots: string[];
+  strongPoints: string[];
+}
+
 export interface TankDef {
   n: string; L: number; W: number; H: number;
   x: number; l: number; tw: number; th: number;
@@ -12,6 +22,7 @@ export interface TankDef {
   tp?: [number, number][]; sp?: [number, number][];
   nf?: number; fl?: number; s0?: number; s1?: number; ext?: number;
   hp?: [number, number][]; hd?: Det[]; td?: Det[];
+  desc?: TankDesc;
 }
 
 export const TANKS: TankDef[] = [
@@ -20,6 +31,12 @@ export const TANKS: TankDef[] = [
     sk: 1, cr: 4, am: [4], vent: 1, era: 0, aps: 1, e0: 0, a0: 0,
     k: [950, 950, 800, 150, 60, 120, 50, 350, 45, 35], h: [1340, 1340, 1200, 300, 100, 150, 80, 500, 45, 35],
     lc: ["#1D9E75", 70, "Kompozit"],
+    desc: {
+      origin: "ABD", year: "1992 (SEPv3: 2020)", mass: "66.8 ton", gun: "120 mm M256 (L44) yivsiz top",
+      design: "Abrams, Boeing ve General Dynamics tarafından Soğuk Savaş döneminde tasarlandı. Zırhı fakir uranyum (DU) katmanlı Chobham kompozittir. Motor önünde değil, arkada; mürettebat 4 kişidir. Mühimmat kule arkasında izole bölmede saklanır, patlama panelleri kuleyi fırlamaktan korur. AGT-1500 gaz türbini yüksek yakıt tüketimiyle bilinir.",
+      weakSpots: ["Kule yanağı (mantlet dışı) — DU zırhı daha ince", "Gövde yanı — 70 mm RHA, KE'ye karşı çok zayıf", "Kule tavanı — top saldırısına açık", "Motor havalandırma ızgaraları — HEAT jeti içeri sızabilir", "Sürücü vizörü — gövde önünde zayıf nokta"],
+      strongPoints: ["Kule önü ~950 mm KE / ~1340 mm HEAT — dünyanın en kalın kompozit zırhı", "Mühimmat patlama panelleri (blow-off) — kule fırlamasını engeller", "Trophy APS (SEPv3'te opsiyonel)", "Zayıflatılmış uranyum zırhı yoğunluğu yüksek, KE'ye dirençli"],
+    },
     tp: [[0, 0.45], [1.1, 1.65], [3.6, 1.65], [3.6, 1.4], [5.2, 1.4]],
     sp: [[0, 0], [0.5, 0.7], [1.2, 0.95], [3.7, 0.95], [3.7, 0.8], [5.2, 0.8]],
     nf: 0.95, fl: 0.5, s0: 0.9, s1: 0.5, ext: 7.9,
@@ -45,6 +62,12 @@ export const TANKS: TankDef[] = [
     sk: 1, cg: 1, fu: 1, cr: 3, am: [3, 6, 7], vent: 0, era: 1, aps: 1, e0: 1, a0: 1,
     k: [850, 830, 880, 120, 80, 140, 50, 300, 45, 35], h: [1350, 1350, 1250, 280, 90, 130, 60, 450, 45, 35],
     lc: ["#7F77DD", 66, "Kompozit"],
+    desc: {
+      origin: "Rusya", year: "2020", mass: "46.5 ton", gun: "125 mm 2A46M-5 yivsiz top",
+      design: "T-90M, T-72 serisinin evrimudur. Düşük silhouette, 3 kişilik mürettebat, karusel otomatik doldurucu. Relikt reaktif zırhı (ERA) KE ve HEAT tehditlerini azaltır. Arena-M APS opsiyoneldir. Motor arkada, mühimmat gövde içi karuselde — bu nedenle delinme durumunda kule fırlaması riski yüksektir.",
+      weakSpots: ["Karusel mühimmat — delinirse kule fırlar (vent yok)", "Kule boynu — zayıf bölge, mantlet ile kule yanağı arası", "Gövde yanı — 80 mm, çok ince", "Sürücü vizörü — optik blok zayıf nokta", "Kule tavanı — top saldırı füzyelerine açık"],
+      strongPoints: ["Relikt ERA — KE'yi %20-30 azaltır, HEAT'i %60+ azaltır", "Düşük profil — hedef alanı küçük", "Arena-M APS (opsiyonel)", "3 kişilik mürettebat — kayıp riski az"],
+    },
     tp: [[0, 0.35], [0.8, 1.1], [1.6, 1.5], [3.4, 1.5], [3.4, 1.25], [4.4, 1.25]],
     sp: [[0, 0], [0.4, 0.6], [1, 0.85], [3.4, 0.85], [3.4, 0.7], [4.4, 0.7]],
     nf: 0.85, fl: 0.7, s0: 0.7, s1: 0.4, ext: 6.9,
@@ -70,6 +93,12 @@ export const TANKS: TankDef[] = [
     zn: { 2: "Gövde önü (motor)", 5: "Arka gövde ve kapı" },
     k: [520, 500, 450, 160, 70, 100, 60, 400, 45, 35], h: [900, 900, 900, 300, 100, 110, 70, 550, 45, 35],
     lc: ["#378ADD", 40, "Modüler kompozit"],
+    desc: {
+      origin: "İsrail", year: "2004", mass: "65 ton", gun: "120 mm MG253 (L44) yivsiz top",
+      design: "Merkava'nın en belirgin özelliği motorun önde olmasıdır. Motor bloğu ek zırh görevi görür, sürücüyü korur. Arkada piyade taşımak için kapı vardır. Trophy APS standarttır. Mühimmat kule arkasında izole bölmede, patlama panelleriyle.",
+      weakSpots: ["Kule tavanı — top saldırısına yine açık", "Gövde yanı — motor olmasına rağmen yandan zayıf", "Arka kapı — zırhı ince, piyade giriş çıkışı riskli", "Kule arkası — mühimmat bölmesi zayıf"],
+      strongPoints: ["Motor önde — ek zırh katmanı, sürücü korunur", "Trophy APS — standart, HEAT ve KE'ye karşı etkili", "Arka kapı — tahliye imkanı", "Modüler zırh — sahada değiştirilebilir"],
+    },
     tp: [[0, 0.4], [1, 1.35], [2, 1.5], [2.3, 1.5], [2.3, 1.4], [3.7, 1.4]],
     sp: [[0, 0], [0.5, 0.5], [1.3, 0.8], [2.3, 0.9], [3.7, 0.9]],
     nf: 0.6, fl: 1, s0: 0.6, s1: 0.3, ext: 7.7,
@@ -96,6 +125,12 @@ export const TANKS: TankDef[] = [
     sk: 1, cr: 4, am: [4, 2], vent: 1, era: 0, aps: 1, e0: 0, a0: 0,
     k: [880, 900, 850, 150, 70, 120, 50, 380, 45, 35], h: [1250, 1300, 1250, 300, 100, 140, 80, 520, 45, 35],
     lc: ["#EF9F27", 60, "Aralıklı kompozit"],
+    desc: {
+      origin: "Almanya", year: "2014 (2A7V: 2021)", mass: "<69 ton", gun: "120 mm L55A1 yivsiz top",
+      design: "Leopard 2 serisi, dünyada en çok kullanılan batı tankıdır. 2A7V'de L55A1 uzun namlu daha yüksek namlu çıkış hızı sağlar. Zırhı aralıklı kompozit (B-tech + C-tech modüller). 4 kişilik mürettebat, mühimmat kule arkasında izole. MTU MB 873 dizel motor.",
+      weakSpots: ["Kule yanağı — batı tanklarında genel sorun", "Gövde yanı — 80 mm RHA", "Kule tavanı — top saldırısına açık", "Namlu yatağı (mantlet) — hareketli parça, zırhı daha ince"],
+      strongPoints: ["L55A1 namlu — M829A4/DM63 ile yüksek delme", "Aralıklı kompozit zırh — HEAT'e karşı etkili", "Mühimmat patlama panelleri", "EMES 55 atış kontrol sistemi — çok yüksek isabet"],
+    },
     tp: [[0, 0.45], [0.6, 1], [1.4, 1.7], [3.2, 1.7], [3.2, 1.45], [4.6, 1.45]],
     sp: [[0, 0], [0.3, 0.5], [0.9, 0.95], [3.2, 0.95], [3.2, 0.9], [4.6, 0.9]],
     nf: 0.9, fl: 0.4, s0: 0.7, s1: 0.4, ext: 7.7,
@@ -121,6 +156,12 @@ export const TANKS: TankDef[] = [
     sk: 1, dr: 1, cr: 4, am: [4], vent: 0, era: 0, aps: 1, e0: 0, a0: 1,
     k: [900, 880, 820, 160, 80, 130, 55, 360, 45, 35], h: [1300, 1250, 1200, 300, 100, 150, 80, 500, 45, 35],
     lc: ["#378ADD", 74, "Dorchester"],
+    desc: {
+      origin: "İngiltere", year: "2027 (planlanan)", mass: "~75 ton", gun: "120 mm L55A1 yivsiz top",
+      design: "Challenger 3, Challenger 2'nin modernizasyonudur. Yeni modüler kule, L55A1 namlu, Dorchester zırh paketi. 4 kişilik mürettebat. Eski Challenger 2'nin yivli topu yivsiz L55A1 ile değiştirildi, böylece NATO mühimmatıyla uyumlu.",
+      weakSpots: ["Gövde yanı — Challenger serisinde her zaman zayıf", "Kule tavanı — top saldırısına açık", "Kule boynu — zayıf bölge", "Ağırlık — 75 ton, köprü ve taşıma limitleri sorunlu"],
+      strongPoints: ["Dorchester zırhı — 2. nesil Chobham, çok yüksek KE/HEAT direnci", "L55A1 namlu — yüksek delme", "Modüler kule — sahada zırh değişimi", "4 kişilik mürettebat — yedek güç"],
+    },
     tp: [[0, 0.4], [0.5, 0.9], [1.3, 1.5], [3.3, 1.5], [3.3, 1.25], [4.5, 1.25]],
     sp: [[0, 0], [0.4, 0.45], [1.1, 0.8], [3.3, 0.8], [3.3, 0.75], [4.5, 0.75]],
     nf: 0.8, fl: 1.1, s0: 0.8, s1: 0.5, ext: 8.6,
@@ -144,6 +185,12 @@ export const TANKS: TankDef[] = [
     sk: 1, cr: 3, am: [4], vent: 1, era: 1, aps: 1, e0: 1, a0: 1,
     k: [900, 880, 820, 140, 70, 120, 50, 330, 45, 35], h: [1350, 1300, 1200, 280, 100, 140, 80, 480, 45, 35],
     lc: ["#D4537E", 68, "Kompozit"],
+    desc: {
+      origin: "Güney Kore", year: "2014", mass: "55 ton", gun: "120 mm L55 yivsiz top",
+      design: "K2 Black Panther, dünyanın ilk hidropnömatik süspansiyonlu tankıdır. Her tekerlek bağımsız ayarlanabilir, tank eğilebilir ve alçalabilir. 3 kişilik mürettebat, otomatik doldurucu. Kompozit zırh + ERA. KAPS aktif koruma sistemi. Atış kontrol sistemi çok gelişmiş.",
+      weakSpots: ["Gövde yanı — 80 mm, yandan zayıf", "Kule tavanı — top saldırısına açık", "Otomatik doldurucu — delinirse mühimmat riski", "Kule boynu — zayıf bölge"],
+      strongPoints: ["KAPS APS — HEAT ve KE'ye karşı etkili", "ERA + kompozit zırh kombinasyonu", "Hidropnömatik süspansiyon — terrain uyumu yüksek", "L55 namlu — yüksek delme", "Düşük ağırlık (55 ton) — hareket kabiliyeti yüksek"],
+    },
     tp: [[0, 0.4], [0.9, 1.2], [1.5, 1.5], [3, 1.5], [3, 1.3], [4.3, 1.3]],
     sp: [[0, 0], [0.5, 0.5], [1.2, 0.85], [3, 0.85], [3, 0.8], [4.3, 0.8]],
     nf: 0.75, fl: 1, s0: 0.6, s1: 0.3, ext: 7.5,
@@ -166,6 +213,12 @@ export const TANKS: TankDef[] = [
     sk: 1, um: 1, cap: 1, cr: 3, am: [4], vent: 1, era: 1, aps: 1, e0: 1, a0: 1,
     k: [950, 950, 900, 170, 90, 150, 70, 400, 45, 35], h: [1500, 1500, 1400, 320, 120, 160, 90, 550, 45, 35],
     lc: ["#7F77DD", 66, "Kompozit + ERA"],
+    desc: {
+      origin: "Rusya", year: "2015", mass: "~48 ton", gun: "125 mm 2A82-1M yivsiz top",
+      design: "T-14 Armata, dünyanın ilk seri üretim insansız kuleli tankıdır. Mürettebat zırhlı kapsül içinde gövde önünde, kule tamamen uzaktan kontrol edilir. Bu nedenle kule delinse bile mürettebat etkilenmez. Malakhit reaktif zırhı + Afghanit aktif koruma sistemi. 3 kişilik mürettebat.",
+      weakSpots: ["İnsansız kule — zırhı ince, delinirse tank ateş gücü kaybeder", "Gövde yanı — yine zayıf", "Kule tavanı — Afghanit panelleri olmasına rağmen top saldırısına kısmi açık", "Sensörler — radar ve optikler hasar görürse kör kalır"],
+      strongPoints: ["Mürettebat kapsülü — kule delinse bile hayatta kalma şansı yüksek", "Afghanit APS — KE ve HEAT'e karşı", "Malakhit ERA — yeni nesil, çok etkili", "2A82-1M top — 125 mm'den daha yüksek delme", "Uzaktan silah istasyonu"],
+    },
     tp: [[0, 0.3], [0.5, 0.9], [1.2, 1.15], [2.2, 1.15], [2.2, 0.95], [2.9, 0.95]],
     sp: [[0, 0], [0.4, 0.4], [1, 0.65], [2.2, 0.65], [2.2, 0.5], [2.9, 0.5]],
     nf: 0.75, fl: 1, s0: 0.5, s1: 0.3, ext: 7.9,
@@ -188,6 +241,12 @@ export const TANKS: TankDef[] = [
     sk: 1, cr: 3, am: [4], vent: 1, era: 0, aps: 0, e0: 0, a0: 1,
     k: [780, 760, 700, 140, 65, 110, 50, 300, 45, 35], h: [1050, 1000, 950, 280, 90, 130, 70, 420, 45, 35],
     lc: ["#D4537E", 62, "Modüler kompozit"],
+    desc: {
+      origin: "Japonya", year: "2012", mass: "44 ton", gun: "120 mm L44 yivsiz top",
+      design: "Type 10, Japonya'nın dağlık ve köprü ağırlık limitlerine uygun olarak hafif tasarlanmıştır. Modüler kompozit zırh, sahada değiştirilebilir. 3 kişilik mürettebat, otomatik doldurucu. Yüksek hızlı bilgisayarlı atış kontrol sistemi. Dar yollarda hareket için daraltılabilir.",
+      weakSpots: ["Düşük ağırlık = daha ince zırh — KE'ye karşı zayıf", "Gövde yanı — çok ince", "Kule tavanı — top saldırısına açık", "Otomatik doldurucu — delinirse risk"],
+      strongPoints: ["Modüler zırh — sahada değiştirilebilir", "Hafif (44 ton) — köprü limitlerine uygun", "Otomatik doldurucu — hızlı atış", "Gelişmiş atış kontrol sistemi"],
+    },
     tp: [[0, 0.4], [0.8, 1.1], [1.4, 1.45], [3, 1.45], [3, 1.25], [4.3, 1.25]],
     sp: [[0, 0], [0.4, 0.5], [1.1, 0.85], [3, 0.85], [3, 0.8], [4.3, 0.8]],
     nf: 0.8, fl: 0.9, s0: 0.6, s1: 0.3, ext: 7.5,
@@ -210,6 +269,12 @@ export const TANKS: TankDef[] = [
     sk: 1, cr: 3, am: [4], vent: 0, era: 1, aps: 1, e0: 1, a0: 1,
     k: [850, 830, 800, 140, 70, 120, 50, 340, 45, 35], h: [1200, 1150, 1100, 280, 100, 140, 80, 470, 45, 35],
     lc: ["#378ADD", 64, "Kompozit + ERA"],
+    desc: {
+      origin: "Çin", year: "2011", mass: "~55 ton", gun: "125 mm yivsiz top",
+      design: "ZTZ-99A, Çin'in ana muharebe tankıdır. T-72/T-80 temel tasarımından evrimleşmiştir. 3 kişilik mürettebat, karusel otomatik doldurucu. Kompozit zırh + ERA. GL-5 aktif koruma sistemi. 1500 HP dizel motor. Kule tasarımı batı tarzına yaklaşmıştır.",
+      weakSpots: ["Karusel mühimmat — delinirse kule fırlama riski", "Gövde yanı — ince", "Kule boynu — zayıf bölge", "Kule tavanı — top saldırısına açık"],
+      strongPoints: ["ERA + kompozit zırh kombinasyonu", "GL-5 APS", "Yüksek hızlı APFSDS mühimmat", "Düşük ağırlık, iyi hareket kabiliyeti"],
+    },
     tp: [[0, 0.4], [0.7, 1.1], [1.5, 1.55], [3.3, 1.55], [3.3, 1.3], [4.5, 1.3]],
     sp: [[0, 0], [0.4, 0.5], [1.1, 0.9], [3.3, 0.9], [3.3, 0.85], [4.5, 0.85]],
     nf: 0.85, fl: 0.8, s0: 0.7, s1: 0.4, ext: 7.6,
@@ -232,6 +297,12 @@ export const TANKS: TankDef[] = [
     sk: 1, cr: 3, am: [4], vent: 1, era: 0, aps: 0, e0: 0, a0: 1,
     k: [880, 860, 800, 150, 70, 120, 50, 350, 45, 35], h: [1250, 1200, 1100, 290, 100, 140, 80, 480, 45, 35],
     lc: ["#EF9F27", 58, "Modüler kompozit"],
+    desc: {
+      origin: "Fransa", year: "1990 (XLR: 2020s)", mass: "56 ton", gun: "120 mm CN120-26 F1 yivsiz top",
+      design: "Leclerc, Fransa'nın ana muharebe tankıdır. 3 kişilik mürettebat, otomatik doldurucu (kule içinde, karusel değil). Modüler kompozit zırh. Hızlı ve hareketli. XLR modernizasyonu yeni elektronik ve FCS ekler.",
+      weakSpots: ["Kule yanağı — batı tanklarından daha ince", "Gövde yanı — zayıf", "Otomatik doldurucu — delinirse mühimmat riski", "Kule tavanı — top saldırısına açık"],
+      strongPoints: ["Otomatik doldurucu (kule içi) — karusel riskinden daha güvenli", "Hızlı atış (12 atış/dk)", "Modüler zırh", "Hareket kabiliyeti yüksek"],
+    },
     tp: [[0, 0.4], [0.6, 1], [1.4, 1.65], [3.2, 1.65], [3.2, 1.4], [4.5, 1.4]],
     sp: [[0, 0], [0.3, 0.5], [0.9, 0.9], [3.2, 0.9], [3.2, 0.85], [4.5, 0.85]],
     nf: 0.9, fl: 0.5, s0: 0.7, s1: 0.4, ext: 7.8,
@@ -255,6 +326,12 @@ export const TANKS: TankDef[] = [
     sk: 1, cr: 4, am: [4], vent: 1, era: 0, aps: 0, e0: 0, a0: 0,
     k: [780, 760, 700, 140, 60, 110, 50, 300, 45, 35], h: [1000, 950, 900, 270, 90, 130, 70, 400, 45, 35],
     lc: ["#639922", 55, "Kompozit"],
+    desc: {
+      origin: "İtalya", year: "1995", mass: "54 ton", gun: "120 mm yivsiz top (L44)",
+      design: "C1 Ariete, İtalya'nın yerli üretim ana muharebe tankıdır. 4 kişilik mürettebat. Kompozit zırh (önünde). Kule arkası mühimmat bölmesi, patlama panelleri yok. Iveco MTCA dizel motor. Modernizasyon planları vardır (Ariete C2).",
+      weakSpots: ["Zırhı batı muadillerine göre daha ince", "Patlama panelleri yok — kule arkası riskli", "Gövde yanı — çok ince", "Kule tavanı — top saldırısına açık", "Eski tasarım — modernizasyona ihtiyaçlı"],
+      strongPoints: ["4 kişilik mürettebat — yedek güç", "Kule arkası mühimmat bölmesi izole", "L44 top — NATO standardı", "Hareket kabiliyeti iyi"],
+    },
     tp: [[0, 0.4], [0.7, 1.05], [1.4, 1.5], [3.2, 1.5], [3.2, 1.3], [4.4, 1.3]],
     sp: [[0, 0], [0.4, 0.5], [1.1, 0.85], [3.2, 0.85], [3.2, 0.8], [4.4, 0.8]],
     nf: 0.8, fl: 0.7, s0: 0.6, s1: 0.3, ext: 7.6,
@@ -276,6 +353,12 @@ export const TANKS: TankDef[] = [
     sk: 1, cr: 6, am: [4, 2], vent: 0, era: 0, aps: 0, e0: 0, a0: 0,
     k: [240, 240, 200, 180, 200, 160, 60, 180, 45, 35], h: [240, 240, 200, 180, 200, 160, 60, 180, 45, 35],
     lc: ["#5F5E5A", 0, "Homojen çelik"],
+    desc: {
+      origin: "Nazi Almanyası", year: "1944 (prototip)", mass: "188 ton", gun: "128 mm KwK 44 L/55 + 75 mm KwK 44",
+      design: "Maus, tarihinin en ağır tank prototipidir. 188 ton ağırlığında, 240 mm homojen çelik zırh. İki topu vardır. Sadece 2 prototip üretilmiş, savaşa girmemiştir. Ağırlığı nedeniyle köprüleri geçemez, su altında kablo ile yürürdü.",
+      weakSpots: ["Ağırlık — hiçbir köprüyü geçemez", "Hareket hızı çok düşük (20 km/s)", "Dev hedef — kolay vurulur", "Homojen çelik — modern KE'ye karşı zayıf (kompozit yok)", "Yakıt tüketimi astronomik"],
+      strongPoints: ["240 mm zırh — II. Dünya Savaşı standartlarında aşılmaz", "128 mm top — döneminin en güçlü tank topu", "Çift top — 128 mm + 75 mm", "6 kişilik mürettebat"],
+    },
     tp: [[0, 0.55], [0.7, 1.3], [1.5, 1.5], [3.3, 1.5], [3.3, 1.35], [4.3, 1.35]],
     sp: [[0, 0], [0.3, 0.7], [0.8, 1.2], [3.3, 1.35], [4.3, 1.25]],
     nf: 1, fl: 0, s0: 0.5, s1: 0.2, ext: 9.03,
